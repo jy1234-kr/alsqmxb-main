@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinTube | 스트리밍</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500;600&display=swap" rel="stylesheet"/>
+</head>
+
+<body style="background: var(--background);">
+  <!-- Top AppBar -->
+  <header class="fixed-nav">
+    <div class="container-max" style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 24px;">
+        <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary); cursor: pointer;" onclick="location.href='/'">MinTube</span>
+        <div style="position: relative; width: 400px;" class="hidden md-block">
+          <span class="material-symbols-outlined" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--outline);">search</span>
+          <input type="text" id="search" placeholder="영상 검색..." style="width: 100%; padding: 8px 16px 8px 40px; border-radius: 20px; border: 1px solid var(--outline-variant); background: var(--surface-variant); font-size: 0.875rem; outline: none;" onkeypress="if(event.key === 'Enter') searchVideos()">
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <span id="user-name-display" style="font-size: 0.875rem; font-weight: 600;"></span>
+        <button class="btn btn-secondary" onclick="handleLogout()" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 64px; display: flex;">
+    <!-- Sidebar (Optional Desktop) -->
+    <aside style="width: 240px; height: calc(100vh - 64px); position: sticky; top: 64px; border-right: 1px solid var(--outline-variant); padding: 24px;" class="hidden lg-block">
+      <nav style="display: flex; flex-direction: column; gap: 8px;">
+        <a href="#" class="sidebar-link active"><span class="material-symbols-outlined">home</span> 홈</a>
+        <a href="#" class="sidebar-link"><span class="material-symbols-outlined">trending_up</span> 인기</a>
+        <a href="#" class="sidebar-link"><span class="material-symbols-outlined">subscriptions</span> 구독</a>
+        <hr style="border: none; border-top: 1px solid var(--outline-variant); margin: 16px 0;">
+        <a href="#" class="sidebar-link"><span class="material-symbols-outlined">history</span> 기록</a>
+      </nav>
+    </aside>
+
+    <!-- Content Area -->
+    <div style="flex: 1; padding: 32px;" class="container-max">
+      <!-- Category Pills -->
+      <div style="display: flex; gap: 12px; margin-bottom: 32px; overflow-x: auto; padding-bottom: 8px;">
+        <button class="pill active">전체</button>
+        <button class="pill">실시간</button>
+        <button class="pill">음악</button>
+        <button class="pill">게임</button>
+        <button class="pill">교육</button>
+      </div>
+
+      <!-- Results Grid -->
+      <div id="results" class="video-grid"></div>
+
+      <!-- Trending Section -->
+      <h2 style="font-size: 1.5rem; font-weight: 800; margin: 48px 0 24px;">추천 영상</h2>
+      <div id="trending" class="video-grid"></div>
+
+      <div id="loading-trigger" style="text-align: center; padding: 40px;">
+        <span id="loading-text" style="color: var(--on-surface-variant); font-size: 0.875rem;">로딩 중...</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Video Modal -->
+  <div id="modal" onclick="closeModal(event)" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; backdrop-filter: blur(10px); justify-content: center; align-items: center;">
+    <div style="width: 95%; max-width: 1000px; display: flex; flex-direction: column; gap: 24px;">
+      <div id="player-container" style="width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden;">
+        <div id="player"></div>
+      </div>
+      <button id="backBtn" class="btn btn-secondary" style="width: fit-content; align-self: center; border-radius: 30px;">닫기</button>
+    </div>
+  </div>
+
+  <style>
+    .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 8px; text-decoration: none; color: var(--on-surface-variant); font-size: 0.9375rem; font-weight: 500; transition: var(--transition); }
+    .sidebar-link:hover { background: var(--surface-variant); color: var(--on-surface); }
+    .sidebar-link.active { background: var(--primary-container); color: var(--primary); font-weight: 700; }
+    .sidebar-link .material-symbols-outlined { font-size: 20px; }
+    
+    .pill { white-space: nowrap; padding: 6px 16px; border-radius: 20px; background: var(--surface-variant); border: none; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+    .pill:hover { background: var(--outline-variant); }
+    .pill.active { background: var(--on-surface); color: var(--surface); }
+
+    .hidden { display: none; }
+    @media (min-width: 768px) { .md-block { display: block; } }
+    @media (min-width: 1024px) { .lg-block { display: block; } }
+
+    .thumbnail { border-radius: 12px; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+    .video-card { padding-bottom: 24px; }
+    .details { margin-top: 12px; }
+    .details h3 { font-size: 1rem; font-weight: 700; color: var(--on-surface); line-height: 1.4; }
+    .channel { font-size: 0.875rem; color: var(--on-surface-variant); margin-top: 4px; }
+    .meta-info { font-size: 0.75rem; color: var(--outline); margin-top: 2px; }
+  </style>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

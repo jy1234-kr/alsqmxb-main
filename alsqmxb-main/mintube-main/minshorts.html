@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0; url=/minschool">
+  <script>window.location.replace('/minschool');</script>
+  <title>MinShorts :: 자동 재생 무한 루프</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .shorts-container {
+      height: 100vh;
+      width: 100vw;
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scrollbar-width: none;
+    }
+    .shorts-container::-webkit-scrollbar { display: none; }
+
+    .short-slide {
+      height: 100vh;
+      width: 100vw;
+      scroll-snap-align: start;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+    }
+
+    .short-player-wrapper {
+      width: 100%;
+      height: 100%;
+      max-width: 450px;
+      aspect-ratio: 9/16;
+      background: #000;
+      position: relative;
+      pointer-events: none; /* 클릭 간섭 방지 */
+    }
+
+    .short-player-wrapper iframe {
+      pointer-events: auto;
+    }
+
+    .short-info {
+      position: absolute;
+      bottom: 100px;
+      left: 20px;
+      right: 70px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .short-info h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .shorts-nav {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+    }
+
+    .back-btn {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      z-index: 2000;
+    }
+    
+    /* 음소거 해제 안내 */
+    .unmute-hint {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(233, 69, 96, 0.8);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      z-index: 100;
+      animation: fadeInOut 3s forwards;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="shorts-nav">
+    <button class="back-btn" onclick="location.href='/'">◀ 허브로 돌아가기</button>
+  </nav>
+
+  <div class="unmute-hint">🔊 소리를 켜려면 영상을 클릭하세요</div>
+
+  <div id="loading">🎬 숏츠 로드 중...</div>
+
+  <div class="shorts-container" id="shorts-list"></div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    let players = {};
+    let shortsData = [];
+
+    // YouTube API 로드 상태 확인 및 초기화
+    (function() {
+      // 이미 로드된 경우
+      if (window.YT && window.YT.Player) {
+        if (typeof onYouTubeIframeAPIReady === 'function') {
+          onYouTubeIframeAPIReady();
+        }
+        return;
+      }
+
+      // 스크립트 로드 확인
+      var apiScript = document.querySelector('script[src*="youtube.com/iframe_api"]');
+      if (!apiScript) {
+        console.warn('YouTube IFrame API 스크립트가 로드되지 않았습니다.');
+        return;
+      }
+
+      // API 로드 타임아웃 설정
+      var loadTimeout = setTimeout(function() {
+        if (!window.YT) {
+          console.warn('YouTube API 로드 타임아웃 - Fallback 모드 활성화');
+          window.youtubeAPIFailed = true;
+        }
+      }, 15000);
+
+      // API 준비 이벤트 리스너 추가 (중복 방지)
+      if (!window.youtubeApiReadyListener) {
+        window.youtubeApiReadyListener = true;
+        window.onYouTubeIframeAPIReady = function() {
+          clearTimeout(loadTimeout);
+          if (typeof onYouTubeIframeAPIReady === 'function') {
+            onYouTubeIframeAPIReady();
+          }
+        };
+      }
+
+      // 스크립트 로드 에러 처리
+      apiScript.addEventListener('error', function() {
+        console.error('YouTube API 스크립트 로드 실패');
+        window.youtubeAPIFailed = true;
+        clearTimeout(loadTimeout);
+      });
+
+      // 스크립트 로드 성공 확인
+      apiScript.addEventListener('load', function() {
+        console.log('YouTube API 스크립트 로드 성공');
+      });
+    })();
+
+    // API 로드 완료 후 실행
+    function onYouTubeIframeAPIReady() {
+      // API가 준비되면 숏츠 로드 시작
+      loadShorts().catch(err => {
+        console.error('숏츠 로드 실패:', err);
+        document.getElementById('loading').textContent = '로딩 실패';
+      });
+    }
+
+    async function loadShorts() {
+      const authToken = localStorage.getItem('authToken');
+      try {
+        const res = await fetch('/api/shorts', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+
+        if (!res.ok) {
+          console.error('숏츠 API 에러:', res.status);
+          document.getElementById('loading').textContent = '로딩 실패';
+          return;
+        }
+
+        const data = await res.json().catch(err => {
+          console.error('JSON 파싱 오류:', err);
+          return { success: false };
+        });
+
+        if (data.success) {
+          shortsData = data.items;
+          renderShorts();
+          document.getElementById('loading').style.display = 'none';
+          initObserver();
+        } else {
+          document.getElementById('loading').textContent = '데이터 로드 실패';
+        }
+      } catch (err) {
+        console.error('숏츠 로드 오류:', err);
+        document.getElementById('loading').textContent = '네트워크 오류';
+      }
+    }
+
+    function renderShorts() {
+      const container = document.getElementById('shorts-list');
+      shortsData.forEach((item, index) => {
+        const slide = document.createElement('div');
+        slide.className = 'short-slide';
+        slide.dataset.index = index;
+        slide.innerHTML = `
+          <div class="short-player-wrapper">
+            <div id="player-${index}"></div>
+            <div class="short-info">
+              <h3>${item.title}</h3>
+            </div>
+          </div>
+        `;
+        container.appendChild(slide);
+
+        // 플레이어 초기화 (API 실패 시 fallback)
+        try {
+          players[index] = new YT.Player(`player-${index}`, {
+            height: '100%',
+            width: '100%',
+            videoId: item.id,
+            playerVars: {
+              'autoplay': 0,
+              'controls': 0,
+              'loop': 1,
+              'playlist': item.id,
+              'modestbranding': 1,
+              'rel': 0,
+              'iv_load_policy': 3,
+              'host': 'https://www.youtube-nocookie.com'
+            },
+            events: {
+              'onReady': (event) => {
+                try {
+                  event.target.mute(); // 자동 재생을 위해 음소거 필수
+                  if (index === 0) event.target.playVideo(); // 첫 영상만 즉시 재생
+                } catch (e) {
+                  console.error('숏츠 플레이어 준비 실패:', e);
+                }
+              },
+              'onError': (e) => {
+                console.error('숏츠 플레이어 에러:', e);
+                // API 플레이어 실패 시 iframe fallback
+                createShortsFallback(index, item.id);
+              }
+            }
+          });
+        } catch (e) {
+          console.error('숏츠 플레이어 생성 실패, fallback 사용:', e);
+          createShortsFallback(index, item.id);
+        }
+      });
+    }
+
+    // 숏츠용 fallback 플레이어 생성 함수
+    function createShortsFallback(index, videoId) {
+      const playerElement = document.getElementById(`player-${index}`);
+      if (!playerElement) return;
+
+      const iframeSrc = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&controls=0&loop=1&playlist=${videoId}&modestbranding=1&rel=0&iv_load_policy=3&mute=1`;
+
+      playerElement.innerHTML = `
+        <iframe width="100%" height="100%" src="${iframeSrc}" frameborder="0" allowfullscreen style="border-radius: 8px;"></iframe>
+      `;
+
+      // Fallback 플레이어 객체 생성
+      players[index] = {
+        playVideo: () => {
+          const iframe = playerElement.querySelector('iframe');
+          if (iframe && iframe.contentWindow) {
+            // iframe에 메시지 전송으로 재생 제어 (제한적)
+            console.log('Fallback 숏츠 재생 시도');
+          }
+        },
+        pauseVideo: () => {
+          const iframe = playerElement.querySelector('iframe');
+          if (iframe && iframe.contentWindow) {
+            console.log('Fallback 숏츠 정지');
+          }
+        },
+        mute: () => {
+          // iframe에서는 mute 파라미터로 이미 처리됨
+        }
+      };
+    }
+
+    // 스크롤 감지하여 재생/정지 제어
+    function initObserver() {
+      const options = {
+        root: document.getElementById('shorts-list'),
+        threshold: 0.7 // 70% 이상 보일 때 재생
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const index = entry.target.dataset.index;
+          const player = players[index];
+          
+          if (player && player.playVideo) {
+            if (entry.isIntersecting) {
+              player.playVideo();
+            } else {
+              player.pauseVideo();
+            }
+          }
+        });
+      }, options);
+
+      document.querySelectorAll('.short-slide').forEach(slide => {
+        observer.observe(slide);
+      });
+    }
+  </script>
+</body>
+</html>

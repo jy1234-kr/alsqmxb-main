@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mintubetest",
+  "compatibility_date": "2024-01-01",
+  "main": "worker.js",
+  "assets": {
+    "directory": "mintube-main"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "YOUTUBE_API_KEY": "AIzaSyDDXC4-EMYGb8nPQCA5GKnUNtoNQXWZ0uE"
+  }
+}

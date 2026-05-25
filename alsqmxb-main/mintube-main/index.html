@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinHub | 통합 디지털 서비스</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+
+<body>
+  <!-- Top NavBar -->
+  <header class="fixed-nav">
+    <div class="container-max" style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 32px;">
+        <span style="font-size: 1.5rem; font-weight: 800; color: var(--primary); letter-spacing: -0.02em;">MinHub</span>
+        <nav style="display: none; gap: 24px;" class="md-flex">
+          <a href="/mintube" style="text-decoration: none; color: var(--on-surface-variant); font-weight: 600; font-size: 0.875rem;">MinTube</a>
+          <a href="/minschool" style="text-decoration: none; color: var(--on-surface-variant); font-weight: 600; font-size: 0.875rem;">MinSchool</a>
+          <a href="/mintalk" style="text-decoration: none; color: var(--on-surface-variant); font-weight: 600; font-size: 0.875rem;">MinTalk</a>
+        </nav>
+      </div>
+      <div id="user-controls" style="display: flex; align-items: center; gap: 16px;">
+        <button class="btn btn-secondary" onclick="handleLogout()" style="padding: 0.5rem 1rem; font-size: 0.75rem;">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 64px;">
+    <!-- Auth Section (Visible if not logged in) -->
+    <section id="auth-container" style="min-height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at top right, var(--primary-container), transparent 40%);">
+      <div class="glass-card" style="width: 100%; max-width: 400px; padding: 48px;">
+        <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.03em;">반가워요.</h2>
+        <p style="color: var(--on-surface-variant); font-size: 0.875rem; margin-bottom: 32px;">통합 디지털 생태계에 로그인하세요.</p>
+        
+        <div id="login-form">
+          <div style="margin-bottom: 16px;">
+            <input type="email" id="login-email" class="input-field" placeholder="이메일">
+          </div>
+          <div style="margin-bottom: 24px;">
+            <input type="password" id="login-password" class="input-field" placeholder="비밀번호">
+          </div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="handleLogin()">로그인</button>
+          <p id="login-message" style="font-size: 0.75rem; text-align: center; margin-top: 16px; color: var(--error);"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Hub (Visible after login) -->
+    <section id="main-container" style="display: none; padding: 80px 0;">
+      <div class="container-max">
+        <div style="margin-bottom: 64px; text-align: center;">
+          <h1 id="user-greeting" style="font-size: 3rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 16px;">안녕하세요.</h1>
+          <p style="color: var(--on-surface-variant); font-size: 1.25rem;">오늘 어떤 도구를 사용해볼까요?</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- MinTube Card -->
+          <div class="glass-card" style="padding: 40px; display: flex; flex-direction: column; cursor: pointer;" onclick="location.href='/mintube'">
+            <div style="width: 48px; height: 48px; background: var(--primary-container); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 24px;">
+              <span class="material-symbols-outlined" style="font-size: 28px;">play_circle</span>
+            </div>
+            <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 12px;">MinTube</h3>
+            <p style="color: var(--on-surface-variant); font-size: 0.9375rem; line-height: 1.6; margin-bottom: 32px;">차세대 비디오 스트리밍. AI 기반 추천과 쾌적한 시청 경험을 제공합니다.</p>
+            <button class="btn btn-secondary" style="margin-top: auto;">시청하기</button>
+          </div>
+
+          <!-- MinSchool Card -->
+          <div class="glass-card" style="padding: 40px; display: flex; flex-direction: column; cursor: pointer;" onclick="location.href='/minschool'">
+            <div style="width: 48px; height: 48px; background: var(--secondary-container); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--secondary); margin-bottom: 24px;">
+              <span class="material-symbols-outlined" style="font-size: 28px;">school</span>
+            </div>
+            <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 12px;">MinSchool</h3>
+            <p style="color: var(--on-surface-variant); font-size: 0.9375rem; line-height: 1.6; margin-bottom: 32px;">학업 대시보드. 시간표, 급식, 소식을 한눈에 확인하고 관리하세요.</p>
+            <button class="btn btn-secondary" style="margin-top: auto;">대시보드</button>
+          </div>
+
+          <!-- MinTalk Card -->
+          <div class="glass-card" style="padding: 40px; display: flex; flex-direction: column; cursor: pointer;" onclick="location.href='/mintalk'">
+            <div style="width: 48px; height: 48px; background: #e2e8f0; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #475569; margin-bottom: 24px;">
+              <span class="material-symbols-outlined" style="font-size: 28px;">forum</span>
+            </div>
+            <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 12px;">MinTalk</h3>
+            <p style="color: var(--on-surface-variant); font-size: 0.9375rem; line-height: 1.6; margin-bottom: 32px;">보안 메신저. 친구들과 실시간으로 대화하고 아이디어를 공유하세요.</p>
+            <button class="btn btn-secondary" style="margin-top: auto;">채팅 시작</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <style>
+    .md-flex { display: flex; }
+    @media (max-width: 768px) {
+      .md-flex { display: none; }
+      #user-greeting { font-size: 2rem !important; }
+    }
+  </style>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    // 기존 로직 유지
+    const originalShowMainContent = window.showMainContent;
+    window.showMainContent = function () {
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      document.getElementById('user-greeting').textContent = `${currentUser.name || '사용자'}님, 안녕하세요.`;
+      document.getElementById('auth-container').style.display = 'none';
+      document.getElementById('main-container').style.display = 'block';
+    };
+  </script>
+</body>
+
+</html>

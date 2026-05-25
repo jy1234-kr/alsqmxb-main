@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MinSchool | 대시보드</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+
+<body>
+  <header class="fixed-nav">
+    <div class="container-max" style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <button class="btn btn-secondary" onclick="location.href='/'" style="padding: 0.5rem; border-radius: 50%; width: 36px; height: 36px;">
+          <span class="material-symbols-outlined" style="font-size: 20px;">home</span>
+        </button>
+        <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">MinSchool</span>
+      </div>
+      <div id="top-widgets" style="display: flex; gap: 16px; align-items: center;">
+        <div style="text-align: right;">
+          <div id="live-time" style="font-weight: 700; font-size: 0.875rem;">00:00</div>
+          <div id="top-weather-temp" style="font-size: 0.75rem; color: var(--on-surface-variant);">--°C</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 88px; padding-bottom: 48px;">
+    <div class="container-max">
+      <!-- Greeting Hero -->
+      <section style="background: var(--primary); color: var(--on-primary); padding: 48px; border-radius: var(--radius-xl); margin-bottom: 48px; position: relative; overflow: hidden; box-shadow: var(--shadow-lg);">
+        <div style="position: relative; z-index: 1;">
+          <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.03em;">오늘도 화이팅하세요!</h1>
+          <p style="opacity: 0.8; font-size: 1.125rem;">학교 생활의 모든 정보를 한눈에 확인하세요.</p>
+        </div>
+        <div style="position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; filter: blur(40px);"></div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: 1fr; gap: 32px;" class="lg-grid-2-1">
+        <!-- Main Content -->
+        <div style="display: flex; flex-direction: column; gap: 32px;">
+          <!-- Timetable -->
+          <section class="dashboard-widget">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="material-symbols-outlined" style="color: var(--primary);">schedule</span>
+                <h2 style="font-size: 1.25rem; font-weight: 700;">오늘의 시간표</h2>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <select id="grade-select" onchange="updateTimetable()" style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--outline-variant); font-size: 0.75rem;">
+                  <option value="1">1학년</option>
+                  <option value="2">2학년</option>
+                  <option value="3" selected>3학년</option>
+                </select>
+                <select id="class-select" onchange="updateTimetable()" style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--outline-variant); font-size: 0.75rem;">
+                  <option value="1" selected>1반</option>
+                  <option value="2">2반</option>
+                  <option value="3">3반</option>
+                  <option value="4">4반</option>
+                  <option value="5">5반</option>
+                </select>
+              </div>
+            </div>
+            
+            <div id="timetable-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; text-align: center;">
+              <!-- JS will fill this -->
+            </div>
+          </section>
+
+          <!-- Meal -->
+          <section class="dashboard-widget">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+              <span class="material-symbols-outlined" style="color: var(--secondary);">restaurant</span>
+              <h2 style="font-size: 1.25rem; font-weight: 700;">오늘의 급식</h2>
+            </div>
+            <div id="meal-info" style="background: var(--background); padding: 24px; border-radius: 12px; border: 1px solid var(--outline-variant);">
+              식단 정보를 불러오는 중입니다...
+            </div>
+          </section>
+        </div>
+
+        <!-- Sidebar -->
+        <div style="display: flex; flex-direction: column; gap: 32px;">
+          <!-- News -->
+          <section class="dashboard-widget">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+              <span class="material-symbols-outlined" style="color: var(--primary);">campaign</span>
+              <h2 style="font-size: 1.25rem; font-weight: 700;">학교 소식</h2>
+            </div>
+            <div id="news-info" style="display: flex; flex-direction: column; gap: 16px;">
+              <!-- JS will fill this -->
+            </div>
+          </section>
+
+          <!-- Weather Settings -->
+          <section class="dashboard-widget" style="background: var(--secondary-container); border: none;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--on-secondary-container);">
+              <span class="material-symbols-outlined">wb_sunny</span>
+              <h2 style="font-size: 1rem; font-weight: 700;">날씨 지역 설정</h2>
+            </div>
+            <select id="weather-location-select" class="input-field" style="margin-bottom: 12px;"></select>
+            <button id="weather-location-save" class="btn btn-primary" style="width: 100%;">저장</button>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    .lg-grid-2-1 { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 1024px) {
+      .lg-grid-2-1 { grid-template-columns: 2fr 1fr; }
+    }
+    .grid-cell { padding: 12px; background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 8px; }
+    .subject { font-weight: 700; font-size: 0.875rem; display: block; }
+    .teacher { font-size: 0.75rem; color: var(--on-surface-variant); }
+    .news-item { border-bottom: 1px solid var(--outline-variant); padding-bottom: 12px; }
+    .news-item:last-child { border-bottom: none; }
+    .news-link { color: var(--on-surface); text-decoration: none; font-weight: 600; font-size: 0.875rem; }
+    .news-date { font-size: 0.75rem; color: var(--on-surface-variant); }
+  </style>
+
+  <script src="js/minschool.js"></script>
+  <script>
+    function updateLiveTime() {
+      const now = new Date();
+      document.getElementById('live-time').textContent = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+    setInterval(updateLiveTime, 1000);
+    updateLiveTime();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "hono": "^4.12.18",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^8.0.7",
+    "wrangler": "^4.86.0",
+    "youtubei.js": "^17.0.1"
+  }
+}

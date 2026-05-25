@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mintubest",
+  "compatibility_date": "2024-01-01",
+  "main": "worker.js",
+  "assets": {
+    "directory": "mintube-main"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "YOUTUBE_API_KEY": "AIzaSyDDXC4-EMYGb8nPQCA5GKnUNtoNQXWZ0uE"
+  },
+  "env": {
+    "staging": {
+      "name": "mintubetest-staging",
+      "vars": {
+        "YOUTUBE_API_KEY": "STAGING_KEY_HERE",
+        "ENVIRONMENT": "staging"
+      }
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mintube-db",
+      "database_id": "1381ab4e-eb19-47eb-b2c7-a99307efdb9c"
+    }
+  ]
+}
