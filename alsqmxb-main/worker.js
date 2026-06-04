@@ -5,6 +5,38 @@ import { sign, verify } from 'hono/jwt';
 const app = new Hono();
 app.use('/*', cors());
 
+// ========================================
+//  Static HTML routes (refresh-safe)
+//  - SPA 라우팅/정적 assets 서빙이 애매한 환경에서
+//    /mintube 등으로 새로고침해도 반드시 해당 HTML을 반환하도록 강제
+// ========================================
+function assetsFetch(c, relativePath) {
+  // wrangler assets binding 스타일에 따라 c.env.ASSETS가 있을 수도/없을 수도 있음
+  const assets = c.env && (c.env.ASSETS || c.env.ASSET || c.env.assets);
+  if (!assets || typeof assets.fetch !== 'function') return null;
+  return assets.fetch(relativePath);
+}
+
+app.get('/mintube', (c) => {
+  const res = assetsFetch(c, 'mintube.html') || assetsFetch(c, '/mintube.html');
+  if (res) return res;
+  // assets binding이 없으면 실패하므로 최소한 JSON으로 원인 표기
+  return c.text('mintube.html not found in assets binding', 500);
+});
+
+app.get('/minschool', (c) => {
+  const res = assetsFetch(c, 'minschool.html') || assetsFetch(c, '/minschool.html');
+  if (res) return res;
+  return c.text('minschool.html not found in assets binding', 500);
+});
+
+app.get('/mintalk', (c) => {
+  const res = assetsFetch(c, 'mintalk.html') || assetsFetch(c, '/mintalk.html');
+  if (res) return res;
+  return c.text('mintalk.html not found in assets binding', 500);
+});
+
+
 const JWT_SECRET = 'mintube-secret-key-2024';
 const ADMIN_PASSWORD = 'mintube-admin-2024';
 
